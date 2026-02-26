@@ -21,15 +21,28 @@ func logError(err error) {
 func main() {
 	router := mux.NewRouter()
 
-	service := service.NewInMemoryRecordService()
-	api := api.NewAPI(&service)
+	// service := service.NewInMemoryRecordService()
+	// api := api.NewAPI(&service)
+	/******/
+	recordService, err := service.NewSQLiteRecordService("timetravel.db")
+	if err != nil {
+		log.Fatalf("failed to init sqlite record service: %v", err)
+	}
+	defer func() {
+		if err := recordService.Close(); err != nil {
+			log.Printf("close db error: %v", err)
+		}
+	}()
 
+	apiHandler := api.NewAPI(recordService)
+	/******/
 	apiRoute := router.PathPrefix("/api/v1").Subrouter()
 	apiRoute.Path("/health").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		err := json.NewEncoder(w).Encode(map[string]bool{"ok": true})
 		logError(err)
 	})
-	api.CreateRoutes(apiRoute)
+	//api.CreateRoutes(apiRoute)
+	apiHandler.CreateRoutes(apiRoute)
 
 	address := "127.0.0.1:8000"
 	srv := &http.Server{
