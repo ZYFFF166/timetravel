@@ -29,6 +29,13 @@ type RecordService interface {
 	UpdateRecord(ctx context.Context, id int, updates map[string]*string) (entity.Record, error)
 }
 
+type VersionedRecordService interface {
+	RecordService
+
+	GetRecordVersion(ctx context.Context, id int, version int) (entity.Record, error)
+	ListRecordVersions(ctx context.Context, id int) ([]entity.RecordVersionMeta, error)
+}
+
 // InMemoryRecordService is an in-memory implementation of RecordService.
 type InMemoryRecordService struct {
 	data map[int]entity.Record

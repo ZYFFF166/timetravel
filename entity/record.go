@@ -5,6 +5,11 @@ type Record struct {
 	Data map[string]string `json:"data"`
 }
 
+type RecordVersionMeta struct {
+	Version   int    `json:"version"`
+	CreatedAt string `json:"created_at"`
+}
+
 func (d *Record) Copy() Record {
 	values := d.Data
 

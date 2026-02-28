@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
-	"github.com/rainbowmga/timetravel/api"
+	apipkg "github.com/rainbowmga/timetravel/api"
 	"github.com/rainbowmga/timetravel/service"
 )
 
@@ -34,15 +34,27 @@ func main() {
 		}
 	}()
 
-	apiHandler := api.NewAPI(recordService)
-	/******/
-	apiRoute := router.PathPrefix("/api/v1").Subrouter()
-	apiRoute.Path("/health").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	// apiHandler := api.NewAPI(recordService)
+	// /******/
+	// apiRoute := router.PathPrefix("/api/v1").Subrouter()
+	// apiRoute.Path("/health").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	// 	err := json.NewEncoder(w).Encode(map[string]bool{"ok": true})
+	// 	logError(err)
+	// })
+	// //api.CreateRoutes(apiRoute)
+	// apiHandler.CreateRoutes(apiRoute)
+
+	apiHandler := apipkg.NewAPI(recordService)
+
+	apiRouteV1 := router.PathPrefix("/api/v1").Subrouter()
+	apiRouteV1.Path("/health").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		err := json.NewEncoder(w).Encode(map[string]bool{"ok": true})
 		logError(err)
 	})
-	//api.CreateRoutes(apiRoute)
-	apiHandler.CreateRoutes(apiRoute)
+	apiHandler.CreateRoutes(apiRouteV1)
+
+	apiRouteV2 := router.PathPrefix("/api/v2").Subrouter()
+	apiHandler.CreateRoutesV2(apiRouteV2)
 
 	address := "127.0.0.1:8000"
 	srv := &http.Server{
